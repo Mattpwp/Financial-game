@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>開公司！Startup Financing Game</title>
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --green:#dcfce7; --blue:#dbeafe; --yellow:#fef9c3; --amber:#fef3c7;
+      --orange:#ffedd5; --rose:#ffe4e6; --red:#fee2e2; --gray:#e5e7eb;
+      --primary:#111827; --accent:#2563eb;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text)}
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:0 6px 20px rgba(15,23,42,.06)}
+    .header-card{padding:24px}
+    .title{font-size:32px;font-weight:700;margin:0}
+    .subtitle{color:var(--muted);margin-top:10px;line-height:1.6}
+    .progress-wrap{margin-top:18px}
+    .progress{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+    .progress-fill{height:100%;background:#1f2937;transition:width .25s}
+    .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+    .metric{padding:16px;border-radius:20px;border:1px solid var(--border);background:#fff}
+    .metric-label{color:var(--muted);font-size:14px}
+    .metric-value{font-size:24px;font-weight:700;margin-top:6px}
+    .grid{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-top:24px}
+    .section{padding:24px}
+    .badge{display:inline-block;padding:6px 12px;border-radius:999px;background:#f1f5f9;font-size:12px}
+    .input{width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:16px;font-size:16px}
+    .btn{border:none;border-radius:16px;padding:12px 18px;font-size:15px;cursor:pointer;background:#111827;color:#fff}
+    .btn.secondary{background:#fff;color:#111827;border:1px solid var(--border)}
+    .choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .choice{padding:18px;border:1px solid var(--border);border-radius:20px;background:#fff;display:flex;flex-direction:column;min-height:230px}
+    .choice h3{margin:0 0 6px 0;font-size:20px}
+    .muted{color:var(--muted)}
+    .choice .money{margin-top:18px;font-weight:700}
+    .choice button{margin-top:auto}
+    .history-item,.rank-item,.summary-item{padding:14px;border:1px solid var(--border);border-radius:18px;background:#f8fafc;margin-bottom:12px}
+    .ending-card{padding:24px}
+    .ending-title{font-size:32px;font-weight:800;margin:0 0 10px}
+    .blue{background:var(--blue)} .green{background:var(--green)} .yellow{background:var(--yellow)}
+    .amber{background:var(--amber)} .orange{background:var(--orange)} .rose{background:var(--rose)}
+    .red{background:var(--red)} .gray{background:var(--gray)}
+    .rank-me{background:var(--blue);border-color:#93c5fd}
+    .small{font-size:14px}
+    @media (max-width: 900px){
+      .metrics{grid-template-columns:repeat(2,1fr)}
+      .grid,.choice-grid{grid-template-columns:1fr}
+      .container{padding:16px}
+      .title{font-size:26px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card header-card">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div>
+          <h1 class="title">🚀 開公司！Startup Financing Game</h1>
+          <div class="subtitle">BAFS 課堂網頁遊戲原型：每位學生都是一間初創企業，透過不同融資決策走向不同結局。</div>
+        </div>
+        <div id="companyBadge" class="badge" style="display:none"></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-label">現金</div><div class="metric-value" id="cashValue">$100,000</div></div>
+        <div class="metric"><div class="metric-label">債務</div><div class="metric-value" id="debtValue">$0</div></div>
+        <div class="metric"><div class="metric-label">控制權</div><div class="metric-value" id="controlValue">100</div></div>
+        <div class="metric"><div class="metric-label">風險</div><div class="metric-value" id="riskValue">20</div></div>
+        <div class="metric"><div class="metric-label">成長值</div><div class="metric-value" id="growthValue">0</div></div>
+      </div>
+    </div>
+
+    <div id="app"></div>
+  </div>
+
+<script>
+const rounds = [
+  {
+    id: 1,
+    title: "Round 1：創業起步",
+    scenario: "商業環境：創業市場活躍，投資者對初創企業有興趣。你成立了一間公司，需要資金推出第一個產品。",
+    choices: [
+      { id:"retained", label:"使用保留利潤", type:"內部融資", desc:"使用自己資金發展公司。", effect:{cash:40000,debt:0,control:0,risk:-5,growth:5}, explanation:"你用自己的資金發展，公司控制權保持不變，但成長較慢。" },
+      { id:"loan", label:"銀行貸款", type:"舉債融資", desc:"向銀行借錢推出產品。", effect:{cash:180000,debt:140000,control:0,risk:15,growth:18}, explanation:"你獲得大量資金，但公司開始承受還款壓力。" },
+      { id:"shares", label:"發行股份", type:"股本融資", desc:"吸引投資者資金。", effect:{cash:200000,debt:0,control:-25,risk:8,growth:20}, explanation:"你得到投資，但公司控制權下降。" },
+      { id:"friends", label:"向親友借款", type:"私人借貸", desc:"向熟人借資金。", effect:{cash:90000,debt:60000,control:0,risk:6,growth:10}, explanation:"取得資金，但公司仍然需要償還債務。" },
+    ],
+  },
+  {
+    id: 2,
+    title: "Round 2：公司開始成長",
+    scenario: "商業環境：市場需求上升，你的產品開始受到關注，公司考慮擴張。",
+    choices: [
+      { id:"loan2", label:"再向銀行借貸擴張", type:"舉債融資", desc:"利用貸款快速擴張業務。", effect:{cash:150000,debt:120000,control:0,risk:14,growth:20}, explanation:"你得到資金擴張，但負債開始累積。" },
+      { id:"angel", label:"引入天使投資者", type:"股本融資", desc:"吸引投資者資金。", effect:{cash:160000,debt:0,control:-20,risk:6,growth:18}, explanation:"投資者帶來資金，但你需要分享公司控制權。" },
+      { id:"slow", label:"保守發展", type:"內部策略", desc:"慢慢擴張業務。", effect:{cash:20000,debt:0,control:0,risk:-6,growth:6}, explanation:"公司保持穩定，但發展速度較慢。" },
+      { id:"partner", label:"找策略合作伙伴", type:"合作融資", desc:"與另一間公司合作。", effect:{cash:80000,debt:20000,control:-10,risk:4,growth:15}, explanation:"合作帶來資金與市場機會，但你需要分享部分控制權。" },
+    ],
+  },
+  {
+    id: 3,
+    title: "Round 3：經濟衰退",
+    scenario: "商業環境：全球經濟衰退，你的公司銷售下降，現金流開始緊張。",
+    choices: [
+      { id:"overdraft", label:"銀行透支", type:"短期融資", desc:"短期借款維持營運。", effect:{cash:80000,debt:90000,control:0,risk:20,growth:2}, explanation:"公司暫時渡過難關，但負債與風險上升。" },
+      { id:"shares2", label:"低價發行股份", type:"股本融資", desc:"吸引投資者，但市場信心不足。", effect:{cash:70000,debt:0,control:-30,risk:12,growth:8}, explanation:"你成功融資，但公司控制權被大幅稀釋。" },
+      { id:"cut", label:"削減成本", type:"內部調整", desc:"裁員與減少開支。", effect:{cash:20000,debt:0,control:0,risk:-10,growth:-5}, explanation:"公司風險下降，但發展受到影響。" },
+      { id:"sellshares", label:"出售部分股份", type:"股權出售", desc:"出售股份換取資金。", effect:{cash:90000,debt:0,control:-20,risk:6,growth:10}, explanation:"你得到資金，但公司不再完全由你控制。" },
+    ],
+  },
+  {
+    id: 4,
+    title: "Round 4：利率上升",
+    scenario: "商業環境：銀行提高利率，借貸成本增加，公司面臨財務壓力。",
+    choices: [
+      { id:"repay", label:"償還部分債務", type:"財務調整", desc:"減少公司負債。", effect:{cash:-40000,debt:-60000,control:0,risk:-15,growth:6}, explanation:"公司財務更健康，但資金減少。" },
+      { id:"loan3", label:"再借貸發展", type:"舉債融資", desc:"繼續利用貸款擴張。", effect:{cash:120000,debt:130000,control:0,risk:20,growth:18}, explanation:"公司得到資金，但債務壓力變得更大。" },
+      { id:"shares3", label:"再發新股", type:"股本融資", desc:"透過股權換取資金。", effect:{cash:100000,debt:0,control:-20,risk:8,growth:14}, explanation:"你取得資金，但控制權再次下降。" },
+      { id:"pause", label:"暫停擴張", type:"保守策略", desc:"維持現有業務。", effect:{cash:10000,debt:0,control:0,risk:-8,growth:4}, explanation:"公司保持穩定，但發展速度較慢。" },
+    ],
+  },
+  {
+    id: 5,
+    title: "Round 5：公司未來",
+    scenario: "商業環境：市場開始復甦，公司需要決定未來方向。",
+    choices: [
+      { id:"ipo", label:"公司上市", type:"資本市場", desc:"透過股票市場集資。", effect:{cash:200000,debt:0,control:-30,risk:10,growth:25}, explanation:"公司成功上市，資金增加，但創辦人控制權下降。" },
+      { id:"stable-plan", label:"穩定經營", type:"保守策略", desc:"保持穩定發展。", effect:{cash:40000,debt:-20000,control:0,risk:-5,growth:10}, explanation:"公司穩定成長，但發展速度較慢。" },
+      { id:"sell", label:"出售公司", type:"企業收購", desc:"將公司出售給大型企業。", effect:{cash:150000,debt:-50000,control:-100,risk:-10,growth:8}, explanation:"公司被收購，你成功退出創業。" },
+      { id:"expand", label:"高速擴張", type:"成長策略", desc:"繼續快速擴張市場。", effect:{cash:-20000,debt:80000,control:0,risk:18,growth:30}, explanation:"公司成長迅速，但財務風險增加。" },
+    ],
+  },
+];
+
+const endings = [
+  { key:"unicorn", title:"你間公司係勁firm！ 🦄", cls:"green", rule:(s)=>s.cash>=260000&&s.risk<=55&&s.growth>=40, summary:"你的公司資金充裕、成長迅速，而且風險控制良好。投資者與市場都非常看好，你的企業已成為市場焦點。" },
+  { key:"stable", title:"Good㗎你間公司 📈", cls:"blue", rule:(s)=>s.cash>=120000&&s.risk<=65&&s.debt<150000, summary:"你的公司沒有爆炸式成長，但財務結構穩定，營運健康，是一間可以長期發展的企業。" },
+  { key:"marketstar", title:"這公司我給到人上人 ⭐", cls:"yellow", rule:(s)=>s.growth>=55&&s.cash>=80000, summary:"你的公司成功吸引市場關注，品牌知名度快速上升，未來有機會成為行業領導者。" },
+  { key:"acquired", title:"間公司俾人收購咗 呢到已經無你嘅事lu～ 🤝", cls:"amber", rule:(s)=>s.control<=55&&s.cash>=80000, summary:"你的公司發展不錯，但由於股權被稀釋，最後被大型企業收購。雖然不再完全由你控制，但仍算一次成功退出。" },
+  { key:"overexpand", title:"唔好再擴展了 間公司無錢了 ⚠️", cls:"orange", rule:(s)=>s.growth>=60&&s.risk>=60, summary:"你的公司擴張得太快，市場壓力與營運成本急升，公司開始出現管理與資金壓力。" },
+  { key:"cashflow", title:"你公司需要發財🀄️ 💸", cls:"rose", rule:(s)=>s.cash<=40000&&s.debt<150000, summary:"你的公司仍然存活，但現金流非常緊張，需要盡快改善銷售或重新融資。" },
+  { key:"debt", title:"你間公司就嚟玩完 好快啲搞搞佢 📉", cls:"red", rule:(s)=>s.debt>=180000||s.risk>=75, summary:"公司過度依賴借貸，財務壓力巨大，銀行與投資者開始對公司前景感到擔憂。" },
+  { key:"bankrupt", title:"這公司我給到拉完了。 💀", cls:"gray", rule:(s)=>s.cash<=10000&&s.debt>=150000, summary:"由於資金枯竭及負債過高，公司最終無法維持營運，被迫結束業務。" },
+];
+
+const initialState = { cash:100000, debt:0, control:100, risk:20, growth:0 };
+
+function clamp(value, min, max){ return Math.max(min, Math.min(max, value)); }
+function calculateRankingValue(s){ return Math.round(s.cash/1000 + s.growth*2 - s.debt/2000 - s.risk + s.control/10); }
+function getEnding(state){
+  const orderedKeys = ["bankrupt","debt","cashflow","overexpand","acquired","marketstar","stable","unicorn"];
+  for(const k of orderedKeys){
+    const e = endings.find(x=>x.key===k);
+    if(e && e.rule(state)) return e;
+  }
+  return endings[1];
+}
+const tests = [
+  clamp(120,0,100)===100,
+  calculateRankingValue({cash:300000,growth:50,debt:0,risk:20,control:100}) > calculateRankingValue({cash:100000,growth:10,debt:100000,risk:40,control:100}),
+  getEnding({cash:0,debt:200000,control:90,risk:80,growth:70}).key==="bankrupt"
+];
+
+let appState = {
+  started: false,
+  name: "",
+  step: 0,
+  company: {...initialState},
+  history: [],
+  leaderboard: JSON.parse(localStorage.getItem("startup-game-leaderboard") || "[]")
+};
+
+function saveLeaderboard(){
+  localStorage.setItem("startup-game-leaderboard", JSON.stringify(appState.leaderboard));
+}
+
+function updateMetrics(){
+  document.getElementById('cashValue').textContent = '$' + appState.company.cash.toLocaleString();
+  document.getElementById('debtValue').textContent = '$' + appState.company.debt.toLocaleString();
+  document.getElementById('controlValue').textContent = appState.company.control.toLocaleString();
+  document.getElementById('riskValue').textContent = appState.company.risk.toLocaleString();
+  document.getElementById('growthValue').textContent = appState.company.growth.toLocaleString();
+  document.getElementById('progressFill').style.width = (appState.started ? (Math.min(appState.step, rounds.length)/rounds.length)*100 : 0) + '%';
+  const badge = document.getElementById('companyBadge');
+  if(appState.started){
+    badge.style.display='inline-block';
+    badge.textContent = appState.name + ' 的公司';
+  } else {
+    badge.style.display='none';
+  }
+}
+
+function render(){
+  updateMetrics();
+  const app = document.getElementById('app');
+  if(!tests.every(Boolean)){
+    app.innerHTML = '<div class="card section">測試失敗，請重新整理頁面。</div>';
+    return;
+  }
+
+  if(!appState.started){
+    app.innerHTML = `
+      <div class="card section">
+        <h2 style="margin-top:0">開始遊戲</h2>
+        <div class="muted" style="line-height:1.7">輸入你的公司名稱，然後開始體驗 5 個回合的融資決策。完成遊戲後才會顯示排行榜與你的公司位置。</div>
+        <div style="margin-top:16px;max-width:560px">
+          <input id="companyInput" class="input" placeholder="例如：Green Bite / EcoGo / Nova Lab" value="${appState.name.replace(/"/g,'&quot;')}">
+        </div>
+        <div style="margin-top:16px">
+          <button id="startBtn" class="btn">開始創業</button>
+        </div>
+        <div class="card" style="margin-top:16px;padding:16px;border-radius:18px;background:#f8fafc">
+          <div class="small">教學重點：學生在過程中會接觸內部融資、外部融資、舉債融資、股本融資，以及宏觀商業環境如何影響融資決策。</div>
+        </div>
+      </div>
+    `;
+    document.getElementById('companyInput').addEventListener('input', e => appState.name = e.target.value);
+    document.getElementById('startBtn').addEventListener('click', ()=>{
+      if(!appState.name.trim()) return;
+      appState.started = true;
+      appState.step = 0;
+      appState.company = {...initialState};
+      appState.history = [];
+      render();
+    });
+    return;
+  }
+
+  if(appState.step < rounds.length){
+    const round = rounds[appState.step];
+    app.innerHTML = `
+      <div class="grid">
+        <div class="card section">
+          <div class="badge">${round.title}</div>
+          <h2 style="margin:12px 0 8px">請作出你的融資決定</h2>
+          <div class="muted" style="line-height:1.8">${round.scenario}</div>
+          <div class="choice-grid" style="margin-top:18px">
+            ${round.choices.map(choice => `
+              <div class="choice">
+                <div style="display:flex;justify-content:space-between;gap:12px">
+                  <div>
+                    <h3>${choice.label}</h3>
+                    <div class="muted small">${choice.type}</div>
+                  </div>
+                  <div class="badge">選項</div>
+                </div>
+                <p class="muted" style="line-height:1.7">${choice.desc}</p>
+                <div class="money">金額：${choice.effect.cash >= 0 ? '+' : '-'}$${Math.abs(choice.effect.cash).toLocaleString()}</div>
+                <button class="btn chooseBtn" data-choice="${choice.id}">選擇這個方案</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card section">
+          <h3 style="margin-top:0">決策紀錄</h3>
+          <div class="muted small" style="margin-bottom:14px">方便課後討論每個選擇如何影響公司結局。</div>
+          ${appState.history.length === 0 ? `<div class="muted small">你尚未作出任何決策。</div>` :
+            appState.history.map(item => `
+              <div class="history-item">
+                <div style="font-weight:700">${item.round}</div>
+                <div class="small muted" style="margin-top:6px">${item.choice} · ${item.type}</div>
+                <div class="small muted" style="margin-top:8px;line-height:1.7">${item.explanation}</div>
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>
+    `;
+    document.querySelectorAll('.chooseBtn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const choice = round.choices.find(c => c.id === btn.dataset.choice);
+        appState.company = {
+          cash: clamp(appState.company.cash + choice.effect.cash, 0, 999999),
+          debt: clamp(appState.company.debt + choice.effect.debt, 0, 999999),
+          control: clamp(appState.company.control + choice.effect.control, 0, 100),
+          risk: clamp(appState.company.risk + choice.effect.risk, 0, 100),
+          growth: clamp(appState.company.growth + choice.effect.growth, 0, 100),
+        };
+        appState.history.push({
+          round: round.title,
+          choice: choice.label,
+          type: choice.type,
+          explanation: choice.explanation
+        });
+        appState.step += 1;
+        render();
+      });
+    });
+    return;
+  }
+
+  const ending = getEnding(appState.company);
+  const finalValue = calculateRankingValue(appState.company);
+  const withoutDuplicate = appState.leaderboard.filter(entry => entry.name !== appState.name.trim());
+  const finalLeaderboard = [...withoutDuplicate, {id:'current-company', name:appState.name.trim(), value:finalValue}]
+    .sort((a,b)=>b.value-a.value)
+    .slice(0,10);
+  const myRank = finalLeaderboard.findIndex(e=>e.name===appState.name.trim()) + 1;
+
+  app.innerHTML = `
+    <div class="grid">
+      <div class="card ending-card ${ending.cls}">
+        <div class="ending-title">${ending.title}</div>
+        <div style="line-height:1.8">${ending.summary}</div>
+        <div class="summary-item" style="margin-top:18px;background:rgba(255,255,255,.8)">
+          <div class="small muted">你的公司排名</div>
+          <div style="font-size:34px;font-weight:800;margin-top:6px">#${myRank || '-'}</div>
+          <div class="small muted" style="margin-top:10px">完成遊戲後，排行榜才會顯示，而你的公司位置會被標示出來。</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px">
+          ${appState.history.map(item => `
+            <div class="summary-item" style="background:rgba(255,255,255,.8)">
+              <div style="font-weight:700">${item.round}</div>
+              <div class="small muted" style="margin-top:6px">你選擇了：${item.choice}</div>
+              <div class="small muted" style="margin-top:8px;line-height:1.7">${item.explanation}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:18px">
+          <button id="restartBtn" class="btn">重新開始</button>
+        </div>
+      </div>
+      <div class="card section">
+        <h3 style="margin-top:0">排行榜</h3>
+        <div class="muted small" style="margin-bottom:14px">完成遊戲後才會顯示排名，以及你的公司所在位置。</div>
+        ${finalLeaderboard.length === 0 ? `<div class="muted small">暫時未有排名資料。</div>` :
+          finalLeaderboard.map((entry,index)=>`
+            <div class="rank-item ${entry.name === appState.name.trim() ? 'rank-me' : ''}">
+              <div style="font-weight:700">#${index+1} ${entry.name} ${entry.name===appState.name.trim() ? '（你的公司）' : ''}</div>
+              <div class="small muted" style="margin-top:6px">${entry.name===appState.name.trim() ? '這是你目前的位置' : '其他公司'}</div>
+            </div>
+          `).join('')
+        }
+      </div>
+    </div>
+  `;
+  document.getElementById('restartBtn').addEventListener('click', ()=>{
+    appState.leaderboard = [...withoutDuplicate, {id:Date.now(), name:appState.name.trim(), value:finalValue}]
+      .sort((a,b)=>b.value-a.value)
+      .slice(0,10);
+    saveLeaderboard();
+    appState.started = false;
+    appState.name = "";
+    appState.step = 0;
+    appState.company = {...initialState};
+    appState.history = [];
+    render();
+  });
+}
+
+render();
+</script>
+</body>
+</html>
